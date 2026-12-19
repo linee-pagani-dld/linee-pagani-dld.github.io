@@ -120,7 +120,7 @@ function render(){
     +'<div class="colh"><span>Parte</span><span>'+esc(c.key)+'</span><span>Arriva</span></div>';
   let nextIdx=-1;if(sd.toDateString()===new Date().toDateString()){const now=new Date();const mins=now.getHours()*60+now.getMinutes();nextIdx=c.rows.findIndex(r=>{const q=r.d.split(':').map(Number);return q[0]*60+q[1]>=mins;});}
   c.rows.forEach((r,ri)=>{
-   let tag='';if(ri===nextIdx){const now=new Date();const q=r.d.split(':').map(Number);const diff=(q[0]*60+q[1])-(now.getHours()*60+now.getMinutes());tag='<span class="nexttag">▶ PROSSIMA'+(diff<=0?' ORA':' tra '+diff+' min')+'</span>';}
+   let tag='';if(ri===nextIdx){const now=new Date();const q=r.d.split(':').map(Number);const diff=(q[0]*60+q[1])-(now.getHours()*60+now.getMinutes());tag='<span class="nexttag">▶ PROSSIMA PARTENZA</span>';}
    h+='<div class="row'+(ri===nextIdx?' next':'')+'"><span class="rt">'+esc(r.d)+(r.via?'<small>'+esc(r.via)+'</small>':'')+tag+'</span>'
      +'<span class="rt gt2">'+esc(r.t||"—")+'</span><span class="rt">'+esc(r.a)+'</span></div>';
   });
