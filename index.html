@@ -50,7 +50,7 @@ body{margin:0;background:var(--hatch-widget-bg);font-family:system-ui,-apple-sys
 .arrow{font-size:26px;font-weight:900;color:#7ac142;line-height:1.2}
 .lab2{font-size:18px;font-weight:900;margin:0 0 8px}
 .t.gt{background:#7ac142;color:#fff}
-.today{font-size:15px;font-weight:800;color:#0b3f6e;margin:0 2px 11px}
+.today{text-transform:uppercase;font-size:15px;font-weight:800;color:#0b3f6e;margin:0 2px 11px}
 .topbar{position:sticky;top:0;z-index:30;background:var(--hatch-widget-bg);padding:6px 0 2px}.topbar .head{margin-bottom:6px}.topbar .badge{font-size:30px;padding:5px 16px}.topbar .today{margin-bottom:6px}.topbar .datebar{margin-bottom:7px}.topbar .datebar button,.topbar .datebar input{padding:8px 4px}.topbar .toggle{margin-bottom:7px}.topbar .toggle button{padding:10px}
 .colh,.row{display:grid;grid-template-columns:1.15fr 1fr .85fr;gap:8px;align-items:center}
 .colh{position:sticky;top:var(--topbar-h,150px);z-index:20;background:#111827;border-radius:12px;font-size:12px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#fff;padding:8px}
@@ -63,6 +63,7 @@ body{margin:0;background:var(--hatch-widget-bg);font-family:system-ui,-apple-sys
 .row.past{opacity:.48}
 .nexttag{grid-column:1/-1;justify-self:start;background:#111827;color:#facc15;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:900;white-space:nowrap}
 .note{grid-column:1/-1;font-size:14px;font-weight:700;color:var(--hatch-widget-muted);line-height:1.3}
+.row{align-items:start}.colnote{display:block;font-size:13px;font-weight:700;color:var(--hatch-widget-muted);line-height:1.25;margin-top:3px;overflow-wrap:break-word}
 .finished{background:#111827;color:#fff;border-radius:14px;padding:13px 15px;font-size:17px;font-weight:900;margin:0 0 11px}
 #installWrap{position:fixed;left:16px;right:16px;bottom:16px;z-index:99;display:none;gap:8px}
 #installBtn{text-transform:uppercase;flex:1;padding:16px;border:0;border-radius:16px;background:#0b5fa5;color:#fff;font-size:18px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3)}
@@ -105,6 +106,14 @@ body{margin:0;background:var(--hatch-widget-bg);font-family:system-ui,-apple-sys
  .wrap:has(.grid) .group{font-size:17px;margin:18px 2px 10px}
  #installWrap{left:50%;right:auto;transform:translateX(-50%);width:min(528px,calc(100% - 32px))}
 }
+/* v24: scheda orari quasi tutta larghezza telefono */
+@media (max-width:899px){
+ .wrap:has(.card){padding-left:4px!important;padding-right:4px!important}
+ .card{padding:10px 7px;border-left-width:6px;border-radius:18px}
+ .row{padding-left:5px;padding-right:5px}
+ .note{overflow-wrap:normal;word-break:normal}
+}
+.rt .dash{display:block;text-align:center;font-weight:900;letter-spacing:-.06em}
 </style>
 <div class="wrap" id="app"></div>
 <script>
@@ -161,6 +170,32 @@ function cleanNote(v,card,period,sd){
  if((out.match(/capolinea/gi)||[]).length>1)out=out.replace('Angri Sud capolinea','Angri Sud').replace('Corbara capolinea','Corbara');
  return out;
 }
+function splitNote(v,card,period,sd){
+ const raw=String(v||'');
+ const cleaned=cleanNote(v,card,period,sd);
+ const out={left:[],mid:[],right:[],full:[]};
+ if(!cleaned)return out;
+ const norm=x=>cleanName(x).replace(/Deposito Pagani/g,'Deposito').replace(/DEPOSITO PAGANI/g,'DEPOSITO').trim().toLowerCase();
+ let startPlaces=[],endPlaces=[];
+ raw.split(' · ').forEach(part=>{
+  let m=part.match(/^parte (?:da|dal|dalla|dallo) (.+)$/);if(m)startPlaces.push(norm(m[1]));
+  m=part.match(/^termina (.+)$/);if(m)endPlaces.push(norm(m[1]));
+ });
+ cleaned.split(' · ').map(x=>x.trim()).filter(Boolean).forEach(part=>{
+  const lp=part.toLowerCase();
+  if(lp==='doppia corsa'){out.full.push(part);return;}
+  if(lp.startsWith('non passa')){out.mid.push(part);return;}
+  if(lp.includes('giovedì')&&(raw.includes('giovedì capolinea')||raw.includes('poi capolinea'))){out.right.push(part);return;}
+  if(endPlaces.includes(norm(part))){
+   // Domenico: TEATRO VERDI sotto le 07:32 (colonna centrale), CAVA FERROVIA in intestazione resta dov'è
+   if(norm(part)==='teatro verdi')out.mid.push(part);else out.right.push(part);
+   return;
+  }
+  // via, luogo di partenza e note di percorso: sotto la partenza
+  out.left.push(part);
+ });
+ return out;
+}
 const LINES=["4","9","50","71","72","73","74","75","76","77","79","80","81","82","83","84","86"];
 const PERIODS=["Scolastico Lu-Ve","Scolastico Sabato","Non scolastico Lu-Ve","Non scolastico Sabato","Estivo Lu-Ve","Estivo Sabato","Festivo"];
 const SHORT={"Scolastico Lu-Ve":"Scol. Lu–Ve","Scolastico Sabato":"Scol. Sab","Non scolastico Lu-Ve":"No scol. Lu–Ve","Non scolastico Sabato":"No scol. Sab","Estivo Lu-Ve":"Estivo Lu–Ve","Estivo Sabato":"Estivo Sab","Festivo":"Festivo"};
@@ -214,7 +249,7 @@ function render(opts){const wantScroll=!(opts&&opts.noScroll);const keepY=window
  const uniClosed=['81','82','83','84'].includes(state.line)&&ymd0>=20261228&&ymd0<=20261231;
  if(period==='Sospeso'||uniClosed)cards=[];
  let h='<div class="topbar"><div class="head"><button class="back" id="back">‹ Linee</button><div class="badge" style="background:'+colorOf(state.line)+'">'+esc(state.line)+'</div></div>';
- const sd=selDate();h+='<div class="today">'+esc(sd.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))+' · '+esc(period)+'</div>';h+=dateBar();
+ const sd=selDate();h+='<div class="today">'+esc(sd.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))+'</div>';h+=dateBar();
  if(cards.length>1){const d=state.dir||0;h+='<div class="toggle"><button data-dir="0" class="'+(d===0?'on':'')+'">Andata</button><button data-dir="1" class="'+(d===1?'on':'')+'">Ritorno</button></div>';}
  if(cards.length){const c0=cards[Math.min(state.dir||0,cards.length-1)];h+='<div class="route">'+(state.line==='71'?esc(cleanName(c0.from))+' · CIRCOLARE':state.line==='86'?esc(cleanName(c0.from))+' → '+esc(cleanName(c0.to))+' · CIRCOLARE':esc(cleanName(c0.from))+' → '+esc(cleanName(c0.to)))+'</div>';}
  h+='</div>';
@@ -237,13 +272,14 @@ function render(opts){const wantScroll=!(opts&&opts.noScroll);const keepY=window
    const q=r.d.split(':').map(Number),past=isToday&&(q[0]*60+q[1]<nowMins);
    const isNext=isToday&&nextTime!==null&&r.d===nextTime;
    let tag='';if(isNext&&!nextTagged){tag='<span class="nexttag">▶ PROSSIMA PARTENZA</span>';nextTagged=true;}
-   let note=cleanNote(r.via,c,period,sd);
-   generic.forEach(g=>{if(genericCommon[g])note=note.split(' · ').filter(x=>x!==g).join(' · ');});
-   if(r.dup===1&&note.includes('doppia corsa'))note=note.split(' · ').filter(x=>x!=='doppia corsa').join(' · ');
-   if(r.dup>1&&!note.includes('doppia corsa'))note=(note?note+' · ':'')+'doppia corsa';
-   h+='<div class="row'+(isNext?' next':'')+(past?' past':'')+'">'+tag+'<span class="rt">'+esc(r.d)+'</span>'
-     +'<span class="rt gt2">'+esc(r.t||"—")+'</span><span class="rt">'+esc(r.a)+'</span>'
-     +(note?'<span class="note">'+esc(note)+'</span>':'')+'</div>';
+   let notes=splitNote(r.via,c,period,sd);
+   generic.forEach(g=>{if(genericCommon[g])notes.left=notes.left.filter(x=>x!==g);});
+   if(r.dup===1)notes.full=notes.full.filter(x=>x!=='doppia corsa');
+   if(r.dup>1&&!notes.full.includes('doppia corsa'))notes.full.push('doppia corsa');
+   const cn=a=>a.length?'<span class="colnote">'+a.map(esc).join('<br>')+'</span>':'';
+   h+='<div class="row'+(isNext?' next':'')+(past?' past':'')+'">'+tag+'<span class="rt">'+esc(r.d)+cn(notes.left)+'</span>'
+     +'<span class="rt gt2">'+(r.t?esc(r.t):'<span class="dash">———</span>')+cn(notes.mid)+'</span><span class="rt">'+esc(r.a)+cn(notes.right)+'</span>'
+     +(notes.full.length?'<span class="note">'+notes.full.map(esc).join(' · ')+'</span>':'')+'</div>';
   });
   h+='</div>';
  });
