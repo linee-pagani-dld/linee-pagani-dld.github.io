@@ -51,7 +51,7 @@ body{margin:0;background:var(--hatch-widget-bg);font-family:system-ui,-apple-sys
 .lab2{font-size:18px;font-weight:900;margin:0 0 8px}
 .t.gt{background:#7ac142;color:#fff}
 .today{font-size:15px;font-weight:800;color:var(--hatch-widget-muted);margin:0 2px 11px}
-.colh,.row{display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:8px;align-items:center}
+.colh,.row.next{outline:3px solid #111827;box-shadow:0 0 0 5px #facc15;border-radius:14px}.nexttag{display:block;background:#111827;color:#facc15;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:900;margin-top:3px}.row{display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:8px;align-items:center}
 .colh{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--hatch-widget-muted);padding:2px 4px 7px}
 .row{padding:8px 4px;border-top:1px solid var(--hatch-widget-border)}
 .rt{font-size:21px;font-weight:900}
@@ -118,13 +118,16 @@ function render(){
   h+='<div class="card'+(i>0?" ret":"")+'"><div class="dir">'+dir+'</div>'
     +'<div class="lab">'+esc(c.from)+' → '+esc(c.to)+'</div>'
     +'<div class="colh"><span>Parte</span><span>'+esc(c.key)+'</span><span>Arriva</span></div>';
-  c.rows.forEach(r=>{
-   h+='<div class="row"><span class="rt">'+esc(r.d)+(r.via?'<small>'+esc(r.via)+'</small>':'')+'</span>'
+  let nextIdx=-1;if(sd.toDateString()===new Date().toDateString()){const now=new Date();const mins=now.getHours()*60+now.getMinutes();nextIdx=c.rows.findIndex(r=>{const q=r.d.split(':').map(Number);return q[0]*60+q[1]>=mins;});}
+  c.rows.forEach((r,ri)=>{
+   let tag='';if(ri===nextIdx){const now=new Date();const q=r.d.split(':').map(Number);const diff=(q[0]*60+q[1])-(now.getHours()*60+now.getMinutes());tag='<span class="nexttag">▶ PROSSIMA'+(diff<=0?' ORA':' tra '+diff+' min')+'</span>';}
+   h+='<div class="row'+(ri===nextIdx?' next':'')+'"><span class="rt">'+esc(r.d)+(r.via?'<small>'+esc(r.via)+'</small>':'')+tag+'</span>'
      +'<span class="rt gt2">'+esc(r.t||"—")+'</span><span class="rt">'+esc(r.a)+'</span></div>';
   });
   h+='</div>';
  });
  app.innerHTML=h;
+ const nx=app.querySelector(".row.next");if(nx)setTimeout(()=>nx.scrollIntoView({block:"center",behavior:"smooth"}),80);
  document.getElementById("back").onclick=()=>{state.line=null;save();render();};
  app.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{state.dir=+b.dataset.dir;save();render();window.scrollTo(0,0);});
  bindDate(app);
