@@ -113,6 +113,22 @@ body{margin:0;background:var(--hatch-widget-bg);font-family:system-ui,-apple-sys
  .note{overflow-wrap:normal;word-break:normal}
 }
 .rt .dash{display:block;text-align:center;font-weight:900;letter-spacing:-.06em}
+/* v31: home compatta solo con banner Installa su schermi bassi (360x640, iPhone 375x667): circa 65-70px in meno, aspetto normale invariato */
+@media (max-width:899px) and (max-height:700px){
+ body.install-on #installWrap{margin-top:6px}
+ body.install-on #installBtn{padding-top:9px;padding-bottom:9px}
+ body.install-on .wrap:has(.grid){padding-top:4px!important;padding-bottom:4px!important}
+ body.install-on .wrap:has(.grid) .hero{padding-top:7px;padding-bottom:7px;margin-bottom:5px}
+ body.install-on .wrap:has(.grid) .hero .dld{top:7px}
+ body.install-on .wrap:has(.grid) .datebar{margin-bottom:2px}
+ body.install-on .wrap:has(.grid) .datebar button,body.install-on .wrap:has(.grid) .datebar input{padding-top:7px;padding-bottom:7px}
+ body.install-on .wrap:has(.grid) .group{margin-top:6px;margin-bottom:4px}
+ body.install-on .wrap:has(.grid) .grid{gap:6px}
+ body.install-on .wrap:has(.grid) .num{width:min(100%,80px);font-size:29px}
+}
+@media (max-width:365px) and (max-height:700px){
+ body.install-on .wrap:has(.grid) .num{width:min(100%,76px)}
+}
 </style>
 <div id="installWrap"><button id="installBtn">Installa app</button><button id="installClose" aria-label="Chiudi">×</button></div>
 <div class="wrap" id="app"></div>
@@ -318,9 +334,9 @@ render();
 
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 <script>let deferredPrompt;const iw=document.getElementById('installWrap');
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(!sessionStorage.getItem('installClosed'))iw.style.display='flex';});
-document.getElementById('installClose').addEventListener('click',()=>{iw.style.display='none';sessionStorage.setItem('installClosed','1');});
-document.getElementById('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;iw.style.display='none';});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(!sessionStorage.getItem('installClosed')){iw.style.display='flex';document.body.classList.add('install-on');}});
+document.getElementById('installClose').addEventListener('click',()=>{iw.style.display='none';document.body.classList.remove('install-on');sessionStorage.setItem('installClosed','1');});
+document.getElementById('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;iw.style.display='none';document.body.classList.remove('install-on');});
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-if(isIOS&&!window.matchMedia('(display-mode: standalone)').matches&&!navigator.standalone&&!sessionStorage.getItem('installClosed')){const ib=document.getElementById('installBtn');ib.textContent='Installa: Condividi → Aggiungi a Home';ib.classList.add('ios');ib.setAttribute('aria-disabled','true');iw.style.display='flex';}</script>
+if(isIOS&&!window.matchMedia('(display-mode: standalone)').matches&&!navigator.standalone&&!sessionStorage.getItem('installClosed')){const ib=document.getElementById('installBtn');ib.textContent='Installa: Condividi → Aggiungi a Home';ib.classList.add('ios');ib.setAttribute('aria-disabled','true');iw.style.display='flex';document.body.classList.add('install-on');}</script>
 </body></html>
