@@ -129,6 +129,20 @@ body{margin:0;background:var(--hatch-widget-bg);font-family:system-ui,-apple-sys
 @media (max-width:365px) and (max-height:700px){
  body.install-on .wrap:has(.grid) .num{width:min(100%,76px)}
 }
+/* v32: luogo reale di partenza/fine diverso dalla colonna: grassetto rosso sotto l'orario, tutte le linee andata e ritorno (rosso = parte/finisce in un altro posto). Griglia invariata; intestazione colonne allineata alle righe su telefono. */
+.colnote>span{display:block;text-wrap:balance}
+.colnote>span+span{margin-top:2px}
+.colnote .place{font-weight:900;color:#b91c1c;letter-spacing:-.01em}
+@media (max-width:899px){.colh{padding-left:5px;padding-right:5px}}
+
+/* v33: linea divisoria subito sotto i tre orari, stessa altezza in tutte le colonne (es. 50: 06:26 e 07:10 sotto ANGRI CROCIFISSO).
+   Le scritte restano sotto il proprio orario, sotto la linea; colonne uguali 1fr/1fr/1fr su tutte le linee, andata e ritorno,
+   cosi' partenza/transito/arrivo e intestazioni combaciano e le note lunghe (74) non rompono l'allineamento. */
+.colh,.row{grid-template-columns:1fr 1fr 1fr}
+.row{border-top:0;padding-top:10px;padding-bottom:14px;align-items:start}
+.tm{display:block;line-height:1.15;min-height:1.15em;padding-bottom:6px;margin-bottom:6px;border-bottom:2px solid #cbd5e1}
+.colnote{margin-top:0;min-height:16px}
+.row.next{padding-top:10px}
 </style>
 <div id="installWrap"><button id="installBtn">Installa app</button><button id="installClose" aria-label="Chiudi">×</button></div>
 <div class="wrap" id="app"></div>
@@ -200,20 +214,22 @@ function splitNote(v,card,period,sd){
  });
  cleaned.split(' · ').map(x=>x.trim()).filter(Boolean).forEach(part=>{
   const lp=part.toLowerCase();
-  if(lp==='doppia corsa'){out.full.push(part);return;}
-  if(lp.startsWith('non passa')){out.mid.push(part);return;}
-  if(lp.includes('giovedì')&&(raw.includes('giovedì capolinea')||raw.includes('poi capolinea'))){out.right.push(part);return;}
+  if(lp==='doppia corsa'){out.full.push({t:part});return;}
+  if(lp.startsWith('non passa')){out.mid.push({t:part});return;}
+  if(lp.includes('giovedì')&&(raw.includes('giovedì capolinea')||raw.includes('poi capolinea'))){out.right.push({t:part,hot:true});return;}
   if(sd.getDay()===4&&(raw.includes('giovedì capolinea')||raw.includes('poi capolinea'))&&endPlaces.includes(norm(part)))return;
   if((endPlaces.includes(norm(part))&&norm(part)===norm(card.to))||(startPlaces.includes(norm(part))&&norm(part)===norm(card.from)))return;
   if(endPlaces.includes(norm(part))){
    // Domenico: TEATRO VERDI sotto le 07:32 (colonna centrale), CAVA FERROVIA in intestazione resta dov'è
-   if(norm(part)==='teatro verdi')out.mid.push(part);else out.right.push(part);
+   if(norm(part)==='teatro verdi')out.mid.push({t:part,hot:true});else out.right.push({t:part,hot:true});
    return;
   }
-  // via, luogo di partenza e note di percorso: sotto la partenza
-  out.left.push(part);
+  // via, luogo di partenza e note di percorso: sotto la partenza.
+   // Luogo reale diverso dalla colonna (parte da..., giovedì, Via Adriana 71): evidente.
+   const hot=startPlaces.includes(norm(part))||part==='Via Adriana'||(lp.includes('giovedì')&&raw.includes('giovedì parte'));
+   out.left.push(hot?{t:part,hot:true}:{t:part});
  });
- out.left.sort((a,b)=>(a.toLowerCase().startsWith('via ')?1:0)-(b.toLowerCase().startsWith('via ')?1:0));
+ out.left.sort((a,b)=>(a.t.toLowerCase().startsWith('via ')?1:0)-(b.t.toLowerCase().startsWith('via ')?1:0));
  return out;
 }
 const LINES=["4","9","50","71","72","73","74","75","76","77","79","80","81","82","83","84","86"];
@@ -293,13 +309,13 @@ function render(opts){const wantScroll=!(opts&&opts.noScroll);const keepY=window
    const isNext=isToday&&nextTime!==null&&r.d===nextTime;
    let tag='';if(isNext&&!nextTagged){tag='<span class="nexttag">▶ PROSSIMA PARTENZA</span>';nextTagged=true;}
    let notes=splitNote(r.via,c,period,sd);
-   generic.forEach(g=>{if(genericCommon[g])notes.left=notes.left.filter(x=>x!==g);});
-   if(r.dup===1)notes.full=notes.full.filter(x=>x!=='doppia corsa');
-   if(r.dup>1&&!notes.full.includes('doppia corsa'))notes.full.push('doppia corsa');
-   const cn=a=>a.length?'<span class="colnote">'+a.map(esc).join('<br>')+'</span>':'';
-   h+='<div class="row'+(isNext?' next':'')+(past?' past':'')+'">'+tag+'<span class="rt">'+esc(r.d)+cn(notes.left)+'</span>'
-     +'<span class="rt gt2">'+(r.t?esc(r.t):'<span class="dash">———</span>')+cn(notes.mid)+'</span><span class="rt">'+esc(r.a)+cn(notes.right)+'</span>'
-     +(notes.full.length?'<span class="note">'+notes.full.map(esc).join(' · ')+'</span>':'')+'</div>';
+   generic.forEach(g=>{if(genericCommon[g])notes.left=notes.left.filter(x=>x.t!==g);});
+   if(r.dup===1)notes.full=notes.full.filter(x=>x.t!=='doppia corsa');
+   if(r.dup>1&&!notes.full.some(x=>x.t==='doppia corsa'))notes.full.push({t:'doppia corsa'});
+   const cn=a=>'<span class="colnote">'+a.map(x=>'<span'+(x.hot?' class="place"':'')+'>'+esc(x.t)+'</span>').join('')+'</span>';
+   h+='<div class="row'+(isNext?' next':'')+(past?' past':'')+'">'+tag+'<span class="rt"><span class="tm">'+esc(r.d)+'</span>'+cn(notes.left)+'</span>'
+     +'<span class="rt gt2"><span class="tm">'+(r.t?esc(r.t):'<span class="dash">———</span>')+'</span>'+cn(notes.mid)+'</span><span class="rt"><span class="tm">'+esc(r.a)+'</span>'+cn(notes.right)+'</span>'
+     +(notes.full.length?'<span class="note">'+notes.full.map(x=>esc(x.t)).join(' · ')+'</span>':'')+'</div>';
   });
   h+='</div>';
  });
