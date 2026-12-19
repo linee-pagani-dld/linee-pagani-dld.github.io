@@ -126,15 +126,17 @@ function cleanName(v){return String(v)
  .replace(/CAPOLINEA ANGRI SUD/g,'ANGRI SUD CAPOLINEA').replace(/Capolinea Angri Sud/g,'Angri Sud capolinea')
  .replace(/CODOLA CAPOLINEA/g,'CODOLA CAPOLINEA').replace(/Codola Capolinea/g,'Codola capolinea')
  .replace(/CAPOLINEA STADIO/g,'SCAFATI STADIO CAPOLINEA').replace(/Capolinea Stadio/g,'Scafati Stadio capolinea')
- .replace(/Corbara Capolinea/g,'Corbara capolinea').replace(/Capolinea Trincerone/g,'Trincerone')
+ .replace(/Corbara Capolinea/g,'Corbara capolinea').replace(/Capolinea Trincerone/g,'Trincerone capolinea')
+ .replace(/CAPOLINEA ([A-ZÀ-Þ][A-ZÀ-Þ' .]*[A-ZÀ-Þ])/g,'$1 CAPOLINEA')
  .replace(/Castel S\.Giorgio/g,'Castel S. Giorgio').replace(/CASTEL S\.GIORGIO/g,'CASTEL S. GIORGIO')
  .replace(/CODOLA STAZIONE F\.S\./g,'CODOLA FERROVIA').replace(/Sarno F\.S\./g,'Sarno Ferrovia')
  .replace(/Mercato Ortofrutticolo/g,'Mercato Ortofr.').replace(/Sant'Antonio Abate/g,'S. Antonio Abate')
  .replace(/SANT'ANTONIO ABATE/g,'S. ANTONIO ABATE').replace(/S\. Egidio M\.A\. \(Merc\. Ortofrutticolo\)/g,'S. Egidio Mercato').replace(/Nocera Sup\. Camerelle/g,'Camerelle').replace(/NOCERA SUP\. CAMERELLE/g,'CAMERELLE');}
+function routeName(v){return cleanName(v).replace(/^(.+) CAPOLINEA$/,'CAPOLINEA $1');}
 function shortNote(v){return cleanName(v)
- .replace('giovedì parte dal Mercato Ortofr., transito Sarno Ferrovia, percorso regolare per Lavorate','giovedì Mercato Ortofr.')
- .replace('giovedì: partenza regolare, poi capolinea Mercato Ortofr.','giovedì Mercato Ortofr.')
- .replace('giovedì capolinea Mercato Ortofr.','giovedì Mercato Ortofr.')
+ .replace('giovedì parte dal Mercato Ortofr., transito Sarno Ferrovia, percorso regolare per Lavorate','giovedì Mercato Ortofr. capolinea')
+ .replace('giovedì: partenza regolare, poi capolinea Mercato Ortofr.','giovedì Mercato Ortofr. capolinea')
+ .replace('giovedì capolinea Mercato Ortofr.','giovedì Mercato Ortofr. capolinea')
  .replace('nel periodo scolastico parte da Via Adriana (Città dei Ragazzi)','scolastico Via Adriana')
  .replace(/parte dall[ao] /g,'').replace(/parte dal /g,'').replace(/parte da /g,'')
  .replace(/termina /g,'');}
@@ -145,10 +147,15 @@ function cleanNote(v,card,period,sd){
  const key=cleanName(card.key).toLowerCase();
  let parts=n.split(' · ').map(x=>x.trim()).filter(Boolean);
  parts=parts.filter(x=>{
+  if(x.toLowerCase().startsWith('via ')||!x.includes('('))return true;
+  const base=x.toLowerCase().replace(/ \(.*\)$/,'');
+  return !parts.some(y=>y.toLowerCase()==='via '+base);
+ });
+ parts=parts.filter(x=>{
   const lx=x.toLowerCase();
   if(lx.startsWith('via ')){
    const place=lx.slice(4);
-   if(!['camerelle','pagani','lavorate','corbara'].includes(place)&&(key.includes(place)||place.includes(key)))return false;
+   if(!['pagani','lavorate','corbara'].includes(place)&&(key.includes(place)||place.includes(key)))return false;
    if(parts.some(y=>y.toLowerCase()===place))return false;
   }
   return true;
@@ -166,8 +173,7 @@ function cleanNote(v,card,period,sd){
  out=out.replace('via Angri · Angri Sud capolinea','Angri Sud capolinea');
  out=out.replace(/percorso diretto/g,'diretta');
  out=out.replace(/Deposito Pagani/g,'Deposito').replace(/DEPOSITO PAGANI/g,'DEPOSITO');
- out=out.replace('giovedì Mercato Ortofr.','giovedì Mercato Ortofr.');
- if((out.match(/capolinea/gi)||[]).length>1)out=out.replace('Angri Sud capolinea','Angri Sud').replace('Corbara capolinea','Corbara');
+ out=out.replace('giovedì Mercato Ortofr. capolinea','giovedì Mercato Ortofr. capolinea');
  return out;
 }
 function splitNote(v,card,period,sd){
@@ -186,6 +192,7 @@ function splitNote(v,card,period,sd){
   if(lp==='doppia corsa'){out.full.push(part);return;}
   if(lp.startsWith('non passa')){out.mid.push(part);return;}
   if(lp.includes('giovedì')&&(raw.includes('giovedì capolinea')||raw.includes('poi capolinea'))){out.right.push(part);return;}
+  if((endPlaces.includes(norm(part))&&norm(part)===norm(card.to))||(startPlaces.includes(norm(part))&&norm(part)===norm(card.from)))return;
   if(endPlaces.includes(norm(part))){
    // Domenico: TEATRO VERDI sotto le 07:32 (colonna centrale), CAVA FERROVIA in intestazione resta dov'è
    if(norm(part)==='teatro verdi')out.mid.push(part);else out.right.push(part);
@@ -248,10 +255,10 @@ function render(opts){const wantScroll=!(opts&&opts.noScroll);const keepY=window
  const sd0=selDate(), ymd0=sd0.getFullYear()*10000+(sd0.getMonth()+1)*100+sd0.getDate();
  const uniClosed=['81','82','83','84'].includes(state.line)&&ymd0>=20261228&&ymd0<=20261231;
  if(period==='Sospeso'||uniClosed)cards=[];
- let h='<div class="topbar"><div class="head"><button class="back" id="back">‹ Linee</button><div class="badge" style="background:'+colorOf(state.line)+'">'+esc(state.line)+'</div></div>';
+ let h='<div class="topbar"><div class="head"><button class="back" id="back">‹ Linee</button><div class="badge" data-line="'+esc(state.line)+'" style="background:'+colorOf(state.line)+'">'+esc(state.line)+'</div></div>';
  const sd=selDate();h+='<div class="today">'+esc(sd.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))+'</div>';h+=dateBar();
  if(cards.length>1){const d=state.dir||0;h+='<div class="toggle"><button data-dir="0" class="'+(d===0?'on':'')+'">Andata</button><button data-dir="1" class="'+(d===1?'on':'')+'">Ritorno</button></div>';}
- if(cards.length){const c0=cards[Math.min(state.dir||0,cards.length-1)];h+='<div class="route">'+(state.line==='71'?esc(cleanName(c0.from))+' · CIRCOLARE':state.line==='86'?esc(cleanName(c0.from))+' → '+esc(cleanName(c0.to))+' · CIRCOLARE':esc(cleanName(c0.from))+' → '+esc(cleanName(c0.to)))+'</div>';}
+ if(cards.length){const c0=cards[Math.min(state.dir||0,cards.length-1)];h+='<div class="route">'+(state.line==='71'?esc(routeName(c0.from))+' · CIRCOLARE':state.line==='86'?esc(routeName(c0.from))+' → '+esc(routeName(c0.to))+' · CIRCOLARE':esc(routeName(c0.from))+' → '+esc(routeName(c0.to)))+'</div>';}
  h+='</div>';
  if(!cards.length)h+='<div class="empty">'+(period==='Sospeso'?'Servizio sospeso in questo giorno.':uniClosed?'Università chiusa: nessuna corsa in questo giorno.':(period==='Festivo'?'Nessuna corsa nei giorni festivi.':'Nessuna corsa in questo giorno.'))+'</div>';
  cards.forEach((c,i)=>{ if(cards.length>1&&i!==(state.dir||0))return;
