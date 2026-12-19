@@ -143,6 +143,33 @@ body{margin:0;background:var(--hatch-widget-bg);font-family:system-ui,-apple-sys
 .tm{display:block;line-height:1.15;min-height:1.15em;padding-bottom:6px;margin-bottom:6px;border-bottom:2px solid #cbd5e1}
 .colnote{margin-top:0;min-height:16px}
 .row.next{padding-top:10px}
+
+/* v34: righe compatte come anteprima, telefono E PC, tutte le linee andata e ritorno:
+   niente spazio vuoto sotto le note. Note piu' piccole: luogo+via in 1-2 righe
+   (es. 50 S. EGIDIO MERCATO / VIA SAN PIETRO; 74 ANGRI SUD CAPOLINEA). */
+.row{padding-top:5px;padding-bottom:6px}
+.row.next{padding-top:5px}
+.tm{padding-bottom:3px;margin-bottom:4px}
+.colnote{font-size:11.5px;line-height:1.15;min-height:0;letter-spacing:-.015em}
+.colnote>span+span{margin-top:1px}
+.note{font-size:12px;line-height:1.15}
+@media (min-width:900px){
+ .row{padding-top:6px;padding-bottom:7px}
+ .row.next{padding-top:6px}
+ .colnote{font-size:12.5px}
+ .note{font-size:13px}
+}
+/* v36: trattino senza orario ALLINEATO A SINISTRA nella colonna centrale, stessa x
+   degli orari centrali (es. 06:26 / 07:10 della 50), in mezzo in verticale tra
+   partenza e arrivo. Non centrato nella colonna, non sotto come sottolineamento.
+   Telefono e PC, tutte le linee andata e ritorno. */
+.tm{display:flex;align-items:center;height:calc(1.15em + 5px)}
+.tm.dashcell{justify-content:flex-start}
+.rt .dash{display:block;text-align:left;line-height:1;margin:0;padding:0}
+/* v37 ultima: trattino senza orario LUNGO QUANTO I NUMERI SOPRA (es. 06:26 = 2,57em
+   alla grandezza dell'orario), allineato a sinistra sotto i numeri centrali e
+   in mezzo in verticale tra partenza e arrivo. Telefono e PC, tutte le 17 linee. */
+.rt .dash{display:block;width:2.57em;max-width:100%;height:3px;background:currentColor;border-radius:2px;margin:0;padding:0;flex:none}
 </style>
 <div id="installWrap"><button id="installBtn">Installa app</button><button id="installClose" aria-label="Chiudi">×</button></div>
 <div class="wrap" id="app"></div>
@@ -314,7 +341,7 @@ function render(opts){const wantScroll=!(opts&&opts.noScroll);const keepY=window
    if(r.dup>1&&!notes.full.some(x=>x.t==='doppia corsa'))notes.full.push({t:'doppia corsa'});
    const cn=a=>'<span class="colnote">'+a.map(x=>'<span'+(x.hot?' class="place"':'')+'>'+esc(x.t)+'</span>').join('')+'</span>';
    h+='<div class="row'+(isNext?' next':'')+(past?' past':'')+'">'+tag+'<span class="rt"><span class="tm">'+esc(r.d)+'</span>'+cn(notes.left)+'</span>'
-     +'<span class="rt gt2"><span class="tm">'+(r.t?esc(r.t):'<span class="dash">———</span>')+'</span>'+cn(notes.mid)+'</span><span class="rt"><span class="tm">'+esc(r.a)+'</span>'+cn(notes.right)+'</span>'
+     +'<span class="rt gt2"><span class="tm'+(r.t?'':' dashcell')+'">'+(r.t?esc(r.t):'<span class="dash" aria-hidden="true"></span>')+'</span>'+cn(notes.mid)+'</span><span class="rt"><span class="tm">'+esc(r.a)+'</span>'+cn(notes.right)+'</span>'
      +(notes.full.length?'<span class="note">'+notes.full.map(x=>esc(x.t)).join(' · ')+'</span>':'')+'</div>';
   });
   h+='</div>';
