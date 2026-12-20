@@ -314,7 +314,7 @@ function render(opts){const wantScroll=!(opts&&opts.noScroll);const keepY=window
  let h='<div class="topbar"><div class="head"><button class="back" id="back">‹ Linee</button><div class="badge" data-line="'+esc(state.line)+'" style="background:'+colorOf(state.line)+'">'+esc(state.line)+'</div></div>';
  const sd=selDate();h+='<div class="today">'+esc(sd.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))+'</div>';h+=dateBar();
  if(cards.length>1){const d=state.dir||0;h+='<div class="toggle"><button data-dir="0" class="'+(d===0?'on':'')+'">Andata</button><button data-dir="1" class="'+(d===1?'on':'')+'">Ritorno</button></div>';}
- if(cards.length){const c0=cards[Math.min(state.dir||0,cards.length-1)];h+='<div class="route">'+(state.line==='71'?esc(routeName(c0.from))+' CIRCOLARE':state.line==='86'?esc(routeName(c0.from))+' → '+esc(routeName(c0.to))+' CIRCOLARE':esc(routeName(c0.from))+' → '+esc(routeName(c0.to)))+'</div>';}
+ if(cards.length){const c0=cards[Math.min(state.dir||0,cards.length-1)];h+='<div class="route">'+(state.line==='72'?((state.dir||0)===0?'SARNO FERROVIA → LAVORATE / EPISCOPIO':'LAVORATE / EPISCOPIO → SARNO FERROVIA'):state.line==='71'?esc(routeName(c0.from))+' CIRCOLARE':state.line==='86'?esc(routeName(c0.from))+' → '+esc(routeName(c0.to))+' CIRCOLARE':esc(routeName(c0.from))+' → '+esc(routeName(c0.to)))+'</div>';}
  h+='</div>';
  if(!cards.length)h+='<div class="empty">'+(period==='Sospeso'?'Servizio sospeso in questo giorno.':uniClosed?'Università chiusa: nessuna corsa in questo giorno.':(period==='Festivo'?'Nessuna corsa nei giorni festivi.':'Nessuna corsa in questo giorno.'))+'</div>';
  cards.forEach((c,i)=>{ if(cards.length>1&&i!==(state.dir||0))return;
