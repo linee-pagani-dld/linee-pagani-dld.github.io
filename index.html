@@ -170,6 +170,10 @@ body{margin:0;background:var(--hatch-widget-bg);font-family:system-ui,-apple-sys
    alla grandezza dell'orario), allineato a sinistra sotto i numeri centrali e
    in mezzo in verticale tra partenza e arrivo. Telefono e PC, tutte le 17 linee. */
 .rt .dash{display:block;width:2.57em;max-width:100%;height:3px;background:currentColor;border-radius:2px;margin:0;padding:0;flex:none}
+/* v39: vie colorate bozza 1, tutte le linee andata e ritorno: verde via principale,
+   blu via alternativa. Rosso luogo diverso e grigio (diretta/circolare/altre note) invariati. */
+.colnote .via-green{font-weight:900;color:#15803d}
+.colnote .via-blue{font-weight:900;color:#2563eb}
 </style>
 <div id="installWrap"><button id="installBtn">Installa app</button><button id="installClose" aria-label="Chiudi">×</button></div>
 <div class="wrap" id="app"></div>
@@ -269,6 +273,14 @@ function save(){}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function colorOf(n){const g=GROUPS.find(g=>g[1].includes(n));return g?g[2]:"linear-gradient(135deg,#0e74e9,#0284c7)";}
 function colName(v){let n=cleanName(v);if(n==="DEPOSITO PAGANI")return"DEPOSITO";return n.replace(/ CAPOLINEA$/,"");}
+function viaClass(line,text){
+ const v=String(text).toLowerCase();
+ const green={"4":["via san pietro"],"50":["via san pietro"],"83":["via san pietro"],"72":["via lavorate"],"79":["via lavorate"],"80":["via filettine"],"74":["via angri"],"82":["via s. valentino"]};
+ const blue={"4":["via melchiade"],"50":["via melchiade"],"79":["via fosso"],"80":["via quarto"],"72":["via episcopio"],"83":["via statale"],"73":["via roccapiemonte"],"77":["via s. antonio abate"],"82":["via lancusi"],"9":["via surdolo","via mercatello"]};
+ if((green[line]||[]).includes(v))return"via-green";
+ if((blue[line]||[]).includes(v))return"via-blue";
+ return"";
+}
 
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
 function autoPeriod(now){
@@ -339,7 +351,7 @@ function render(opts){const wantScroll=!(opts&&opts.noScroll);const keepY=window
    generic.forEach(g=>{if(genericCommon[g])notes.left=notes.left.filter(x=>x.t!==g);});
    if(r.dup===1)notes.full=notes.full.filter(x=>x.t!=='doppia corsa');
    if(r.dup>1&&!notes.full.some(x=>x.t==='doppia corsa'))notes.full.push({t:'doppia corsa'});
-   const cn=a=>'<span class="colnote">'+a.map(x=>'<span'+(x.hot?' class="place"':'')+'>'+esc(x.t)+'</span>').join('')+'</span>';
+   const cn=a=>'<span class="colnote">'+a.map(x=>{const cls=x.hot?'place':viaClass(state.line,x.t);return '<span'+(cls?' class="'+cls+'"':'')+'>'+esc(x.t)+'</span>';}).join('')+'</span>';
    h+='<div class="row'+(isNext?' next':'')+(past?' past':'')+'">'+tag+'<span class="rt"><span class="tm">'+esc(r.d)+'</span>'+cn(notes.left)+'</span>'
      +'<span class="rt gt2"><span class="tm'+(r.t?'':' dashcell')+'">'+(r.t?esc(r.t):'<span class="dash" aria-hidden="true"></span>')+'</span>'+cn(notes.mid)+'</span><span class="rt"><span class="tm">'+esc(r.a)+'</span>'+cn(notes.right)+'</span>'
      +(notes.full.length?'<span class="note">'+notes.full.map(x=>esc(x.t)).join(' · ')+'</span>':'')+'</div>';
