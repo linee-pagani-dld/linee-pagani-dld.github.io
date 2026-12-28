@@ -175,6 +175,7 @@ body{margin:0;background:var(--hatch-widget-bg);font-family:system-ui,-apple-sys
 .colnote .via-green{font-weight:900;color:#15803d}
 .colnote .via-blue{font-weight:900;color:#2563eb}
 .colnote .place.long{font-size:.82em;white-space:nowrap}
+.avviso77{background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;padding:8px 10px;margin:0 0 8px;text-align:center;text-transform:uppercase;font-weight:900;line-height:1.25}.avviso77 .r{color:#b91c1c}.avviso77 .g{color:#15803d}
 </style>
 <div id="installWrap"><button id="installBtn">Installa app</button><button id="installClose" aria-label="Chiudi">×</button></div>
 <div class="wrap" id="app"></div>
@@ -325,7 +326,7 @@ function render(opts){const wantScroll=!(opts&&opts.noScroll);const keepY=window
  const uniClosed=['81','82','83','84'].includes(state.line)&&ymd0>=20261228&&ymd0<=20261231;
  if(period==='Sospeso'||uniClosed)cards=[];
  let h='<div class="topbar"><div class="head"><button class="back" id="back">‹ Linee</button><div class="badge" data-line="'+esc(state.line)+'" style="background:'+colorOf(state.line)+'">'+esc(state.line)+'</div></div>';
- const sd=selDate();h+='<div class="today">'+esc(sd.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))+'</div>';h+=dateBar();
+ const sd=selDate();h+='<div class="today">'+esc(sd.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))+'</div>';h+=dateBar();if(state.line==='77'&&ymd0<=20261231)h+='<div class="avviso77"><div class="r">77 fino al 31/12: non ferma a Scafati Melchiade</div><div class="g">Salita via Oberdan 32 · Capolinea piazza Garibaldi 24</div><div>Orari uguali</div></div>';
  if(cards.length>1){const d=state.dir||0;h+='<div class="toggle"><button data-dir="0" class="'+(d===0?'on':'')+'">Andata</button><button data-dir="1" class="'+(d===1?'on':'')+'">Ritorno</button></div>';}
  if(cards.length){const c0=cards[Math.min(state.dir||0,cards.length-1)];h+='<div class="route">'+(state.line==='72'?((state.dir||0)===0?'SARNO FERROVIA → LAVORATE / EPISCOPIO':'LAVORATE / EPISCOPIO → SARNO FERROVIA'):state.line==='71'?esc(routeName(c0.from))+' CIRCOLARE':state.line==='86'?esc(routeName(c0.from))+' → '+esc(routeName(c0.to))+' CIRCOLARE':esc(routeName(c0.from))+' → '+esc(routeName(c0.to)))+'</div>';}
  h+='</div>';
