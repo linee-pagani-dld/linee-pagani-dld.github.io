@@ -1,4 +1,4 @@
-const CACHE='linee-pagani-v45';
+const CACHE='linee-pagani-v46';
 
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','manifest.json','icon-v44-192.png','icon-v44-512.png','icon-192.png','icon-512.png'])).then(()=>self.skipWaiting()))});
 

@@ -326,7 +326,7 @@ function render(opts){const wantScroll=!(opts&&opts.noScroll);const keepY=window
  const uniClosed=['81','82','83','84'].includes(state.line)&&ymd0>=20261228&&ymd0<=20261231;
  if(period==='Sospeso'||uniClosed)cards=[];
  let h='<div class="topbar"><div class="head"><button class="back" id="back">‹ Linee</button><div class="badge" data-line="'+esc(state.line)+'" style="background:'+colorOf(state.line)+'">'+esc(state.line)+'</div></div>';
- const sd=selDate();h+='<div class="today">'+esc(sd.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))+'</div>';h+=dateBar();if(state.line==='77')h+='<div class="avviso77"><div class="r">77: non ferma a Scafati Melchiade</div><div class="g">Salita via Oberdan 32 · Capolinea piazza Garibaldi 24</div><div>Orari uguali</div></div>';
+ const sd=selDate();h+='<div class="today">'+esc(sd.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))+'</div>';h+=dateBar();
  if(cards.length>1){const d=state.dir||0;h+='<div class="toggle"><button data-dir="0" class="'+(d===0?'on':'')+'">Andata</button><button data-dir="1" class="'+(d===1?'on':'')+'">Ritorno</button></div>';}
  if(cards.length){const c0=cards[Math.min(state.dir||0,cards.length-1)];h+='<div class="route">'+(state.line==='72'?((state.dir||0)===0?'SARNO FERROVIA → LAVORATE / EPISCOPIO':'LAVORATE / EPISCOPIO → SARNO FERROVIA'):state.line==='71'?esc(routeName(c0.from))+' CIRCOLARE':state.line==='86'?esc(routeName(c0.from))+' → '+esc(routeName(c0.to))+' CIRCOLARE':esc(routeName(c0.from))+' → '+esc(routeName(c0.to)))+'</div>';}
  h+='</div>';
